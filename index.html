@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TURMA VIP // PAINEL OPERACIONAL</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;500;600;700&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-deep:    #0a0202; 
+    --bg-mid:     #140505; 
+    --bg-panel:   #1f0808; 
+    --bg-card:    #2a0b0b; 
+    --border:     #3d1111; 
+    --border-hi:  #611b1b; 
+    --accent:     #9e1b1b; 
+    --accent-hi:  #e63946; 
+    --text-base:  #f5d6d6; 
+    --text-hi:    #ffffff; 
+    --text-dim:   #7d4141; 
+    --text-label: #c94c4c; 
+
+    --red:        #c0392b;
+    --red-hi:     #e74c3c;
+    --red-glow:   #c0392b66;
+    --black-ball: #1a1a1a;
+    --black-hi:   #333333;
+    --white-ball: #ecf0f1;
+    --white-hi:   #ffffff;
+    --white-glow: #ecf0f188;
+    --green-ok:   #16a34a;
+    --yellow-war: #ca8a04;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg-deep); font-family: 'IBM Plex Sans', sans-serif; color: var(--text-hi); min-height: 100vh; overflow-x: hidden; }
+  
+  body::before {
+    content: ''; position: fixed; inset: 0; z-index: 0; pointer-events: none;
+    background-image: linear-gradient(rgba(158, 27, 27, 0.04) 1px, transparent 1px), linear-gradient(90deg, rgba(158, 27, 27, 0.04) 1px, transparent 1px);
+    background-size: 32px 32px;
+  }
+
+  /* Estilos do Painel */
+  .container { position: relative; z-index: 1; max-width: 880px; margin: 0 auto; padding: 0 0 60px; }
+  .header { display: flex; align-items: center; justify-content: space-between; padding: 18px 24px; background: linear-gradient(90deg, var(--bg-deep), #140505, var(--bg-deep)); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 10; backdrop-filter: blur(12px); }
+  .header-brand { display: flex; align-items: center; gap: 12px; }
+  .header-logo { width: 38px; height: 38px; border-radius: 7px; background: linear-gradient(135deg, #2a0b0b, #3d1111); border: 1.5px solid var(--accent); display: flex; align-items: center; justify-content: center; font-family: 'IBM Plex Mono', monospace; font-weight: 700; font-size: 15px; color: var(--accent-hi); box-shadow: 0 0 18px rgba(158, 27, 27, 0.4); }
+  .header-name { font-family: 'IBM Plex Mono', monospace; font-weight: 700; font-size: 14px; letter-spacing: 2px; color: var(--text-hi); }
+  .header-sub { font-family: 'IBM Plex Mono', monospace; font-size: 9px; color: var(--text-label); letter-spacing: 1px; margin-top: 1px; }
+  .status-dot { width: 7px; height: 7px; border-radius: 50%; background: #22c55e; animation: blink 2s ease infinite; }
+  .status-label { font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: #22c55e; }
+  .header-right { display: flex; align-items: center; gap: 14px; }
+  .timestamp-bar { padding: 8px 24px; background: var(--bg-mid); border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+  .ts-item { font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: var(--text-dim); }
+  .ts-item span { color: var(--text-label); }
+  .section-title { padding: 28px 24px 12px; font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 2px; color: var(--text-label); text-transform: uppercase; display: flex; align-items: center; gap: 8px; }
+  .section-title::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+  .history-panel { margin: 0 24px; background: var(--bg-card); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+  .history-header { padding: 10px 16px; background: #140505; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+  .history-header-label { font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: var(--text-dim); }
+  .history-header-count { font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: var(--accent-hi); }
+  .history-strip { padding: 16px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; min-height: 68px; }
+  .ball { width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-family: 'IBM Plex Mono', monospace; font-weight: 700; font-size: 11px; position: relative; }
+  .ball-red { background: radial-gradient(circle at 35% 35%, #e74c3c, var(--red)); border: 2px solid var(--red-hi); color: #fff; box-shadow: 0 0 10px var(--red-glow); }
+  .ball-black { background: radial-gradient(circle at 35% 35%, #2a2a2a, #0d0d0d); border: 2px solid #444; color: #aaa; }
+  .ball-white { background: radial-gradient(circle at 35% 35%, #ffffff, #ccd4dc); border: 2px solid #bbb; color: #1a1a1a; box-shadow: 0 0 14px var(--white-glow); }
+  .ball-index { position: absolute; top: -7px; left: 50%; transform: translateX(-50%); font-size: 8px; color: var(--text-dim); background: var(--bg-card); padding: 0 2px; }
+  .ball-current::after { content: 'LAST'; position: absolute; bottom: -14px; left: 50%; transform: translateX(-50%); font-size: 7px; color: var(--accent-hi); font-family: 'IBM Plex Mono', monospace; }
+  .pattern-card { margin: 16px 24px 0; background: var(--bg-card); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+  .pattern-header { padding: 12px 16px; background: linear-gradient(90deg, #1f0808, #140505); border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 10px; }
+  .pattern-tag { font-family: 'IBM Plex Mono', monospace; font-size: 9px; padding: 3px 8px; border-radius: 4px; background: #1f0808; border: 1px solid var(--accent); color: var(--accent-hi); }
+  .pattern-name { font-family: 'IBM Plex Mono', monospace; font-weight: 700; font-size: 13px; }
+  .pattern-body { padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+  .analysis-row { display: flex; gap: 12px; }
+  .analysis-label { width: 130px; flex-shrink: 0; font-family: 'IBM Plex Mono', monospace; font-size: 9px; color: var(--text-dim); text-transform: uppercase; }
+  .analysis-value { font-size: 12.5px; color: var(--text-base); }
+  .stat-row { display: flex; gap: 8px; margin-top: 4px; }
+  .stat-chip { background: #1f0808; border: 1px solid var(--border-hi); border-radius: 5px; padding: 5px 10px; font-family: 'IBM Plex Mono', monospace; min-width: 85px; }
+  .stat-chip-label { font-size: 8px; color: var(--text-dim); }
+  .stat-chip-value { font-size: 13px; font-weight: 700; color: var(--accent-hi); }
+  .verdict-card { margin: 16px 24px 0; border-radius: 10px; overflow: hidden; border: 1px solid; }
+  .verdict-wait { border-color: var(--yellow-war); }
+  .verdict-enter { border-color: var(--green-ok); }
+  .verdict-header { padding: 12px 18px; display: flex; align-items: center; gap: 12px; }
+  .verdict-wait .verdict-header { background: linear-gradient(90deg, #1a1200, #120e00); }
+  .verdict-enter .verdict-header { background: linear-gradient(90deg, #001a0a, #000f06); }
+  .verdict-title { font-family: 'IBM Plex Mono', monospace; font-weight: 700; font-size: 14px; }
+  .verdict-wait .verdict-title { color: #fbbf24; }
+  .verdict-enter .verdict-title { color: #4ade80; }
+  .verdict-body { padding: 16px 18px; background: var(--bg-card); }
+  .verdict-text { font-size: 13px; color: var(--text-base); }
+  .watermark { text-align: center; margin-top: 32px; font-family: 'IBM Plex Mono', monospace; font-size: 9px; color: var(--text-dim); letter-spacing: 2px; }
+  @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.2; } }
+</style>
+</head>
+<body>
+
+<div id="painel-conteudo" style="display: block;">
+  <div class="container">
+    <div style="margin: 20px 24px 0; padding: 15px; background: var(--bg-card); border: 2px dashed var(--accent); border-radius: 10px; text-align: center;">
+      <p style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--text-label); margin-bottom: 10px; font-weight: bold;">
+        📡 CONTROLE DE INTEGRAÇÃO (AMBIENTE DE DESENVOLVIMENTO)
+      </p>
+      <button onclick="simularRequisicaoAPI()" style="background: var(--accent); color: white; border: none; padding: 10px 24px; font-family: 'IBM Plex Mono', monospace; font-weight: bold; border-radius: 5px; cursor: pointer;">
+        SIMULAR LEITURA DA PORTA (FETCH DATA)
+      </button>
+    </div>
+
+    <header class="header">
+      <div class="header-brand">
+        <div class="header-logo">T</div>
+        <div>
+          <div class="header-name">TURMA VIP</div>
+          <div class="header-sub">INTELIGÊNCIA COLETIVA // DOUBLE</div>
+        </div>
+      </div>
+      <div class="header-right">
+        <div style="display:flex;align-items:center;gap:5px;">
+          <div class="status-dot"></div>
+          <span class="status-label">MOCK MODE</span>
+        </div>
+      </div>
+    </header>
+
+    <div class="timestamp-bar">
+      <span class="ts-item">SESSÃO: <span>01/06/2026</span></span>
+      <span class="ts-item">MESA: <span>DOUBLE // RESTRITO</span></span>
+      <span class="ts-item">RODADAS EM MEMÓRIA: <span id="rodadas-total">0</span></span>
+    </div>
+
+    <div class="section-title">01 // CONTEXTO DE ENTRADA DE DADOS</div>
+    <div class="history-panel">
+      <div class="history-header">
+        <span class="history-header-label">← MAIS ANTIGO &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; MAIS RECENTE →</span>
+        <span class="history-header-count">R-20 → R-1</span>
+      </div>
+      <div class="history-strip" id="historico-bolinhas"></div>
+    </div>
+
+    <div class="section-title">02 // ARQUITETURA DE DADOS</div>
+    <div class="pattern-card">
+      <div class="pattern-header">
+        <span class="pattern-tag">JSON INTERPRETER</span>
+        <span class="pattern-name">MAPEAMENTO DE CHAVES DA API</span>
+      </div>
+      <div class="pattern-body">
+        <div class="analysis-row">
+          <div class="analysis-label">Métricas</div>
+          <div class="analysis-value">
+            <div class="stat-row">
+              <div class="stat-chip"><span class="stat-chip-label">SEQ. ATUAL</span><span class="stat-chip-value" id="seq-atual">0× -</span></div>
+              <div class="stat-chip"><span class="stat-chip-label">VERMELHOS</span><span class="stat-chip-value" id="stat-v">0 / 0</span></div>
+              <div class="stat-chip"><span class="stat-chip-label">PRETOS</span><span class="stat-chip-value" id="stat-p">0 / 0</span></div>
+              <div class="stat-chip"><span class="stat-chip-label">BRANCOS</span><span class="stat-chip-value" id="stat-b">0 / 0</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-title">03 // PROCESSAMENTO DE SINAIS</div>
+    <div class="verdict-card verdict-wait" id="cartao-veredito">
+      <div class="verdict-header">
+        <span class="verdict-icon" id="veredicto-icone">⏸</span>
+        <span class="verdict-title" id="veredicto-titulo">AGUARDANDO FLUXO</span>
+      </div>
+      <div class="verdict-body">
+        <p class="verdict-text" id="veredicto-descricao">Dispare o botão do simulador para alimentar a lógica de interpretação de dados.</p>
+      </div>
+    </div>
+
+    <div class="watermark">TURMA VIP SYSTEM // ENGINE LAB // v3.0.0</div>
+  </div>
+</div>
+
+<script>
+  // Lógica do Gráfico (Mantida do modelo anterior)
+  const painelHistorico = document.getElementById('historico-bolinhas');
+  const chipSeqAtual = document.getElementById('seq-atual');
+  const chipVermelhos = document.getElementById('stat-v');
+  const chipPretos    = document.getElementById('stat-p');
+  const chipBrancos   = document.getElementById('stat-b');
+  const rodadasTotal  = document.getElementById('rodadas-total');
+  const cartaoVeredito = document.getElementById('cartao-veredito');
+  const veredictoIcone = document.getElementById('veredicto-icone');
+  const veredictoTitulo = document.getElementById('veredicto-titulo');
+  const veredictoDescricao = document.getElementById('veredicto-descricao');
+
+  function simularRequisicaoAPI() {
+    const jsonFakeDaAPI = [
+      { "color": "red", "code": "V" }, { "color": "black", "code": "P" },
+      { "color": "red", "code": "V" }, { "color": "red", "code": "V" },
+      { "color": "black", "code": "P" }, { "color": "white", "code": "B" },
+      { "color": "black", "code": "P" }, { "color": "black", "code": "P" },
+      { "color": "red", "code": "V" }, { "color": "red", "code": "V" },
+      { "color": "red", "code": "V" }, { "color": "red", "code": "V" }
+    ];
+    painelHistorico.innerHTML = "";
+    jsonFakeDaAPI.forEach((item, index) => {
+      setTimeout(() => { processarNoGrafico(item.color, item.code); }, index * 100);
+    });
+  }
+
+  function processarNoGrafico(cor, sigla) {
+    const spanIndex = document.createElement('span');
+    spanIndex.className = 'ball-index';
+    const novaBolinha = document.createElement('div');
+    if (cor === 'red') novaBolinha.className = 'ball ball-red ball-current';
+    else if (cor === 'black') novaBolinha.className = 'ball ball-black ball-current';
+    else if (cor === 'white') novaBolinha.className = 'ball ball-white ball-current';
+    novaBolinha.textContent = sigla;
+    novaBolinha.appendChild(spanIndex);
+    const ultimaBolinha = painelHistorico.lastElementChild;
+    if (ultimaBolinha) ultimaBolinha.classList.remove('ball-current');
+    painelHistorico.appendChild(novaBolinha);
+    if (painelHistorico.children.length > 20) painelHistorico.removeChild(painelHistorico.firstElementChild);
+    atualizarIndices();
+    recalcularMetricas();
+  }
+
+  function atualizarIndices() {
+    const bolinhas = painelHistorico.children;
+    rodadasTotal.textContent = bolinhas.length;
+    for (let i = 0; i < bolinhas.length; i++) {
+      const label = bolinhas[i].querySelector('.ball-index');
+      if (label) label.textContent = `-${bolinhas.length - i}`;
+    }
+  }
+
+  function recalcularMetricas() {
+    const bolinhas = Array.from(painelHistorico.children);
+    let v = 0, p = 0, b = 0;
+    bolinhas.forEach(bll => {
+      if (bll.classList.contains('ball-red')) v++;
+      if (bll.classList.contains('ball-black')) p++;
+      if (bll.classList.contains('ball-white')) b++;
+    });
+    chipVermelhos.textContent = `${v} / ${bolinhas.length}`;
+    chipPretos.textContent = `${p} / ${bolinhas.length}`;
+    chipBrancos.textContent = `${b} / ${bolinhas.length}`;
+    if (bolinhas.length > 0) {
+      let seq = 1;
+      const char = bolinhas[bolinhas.length - 1].textContent;
+      for (let i = bolinhas.length - 2; i >= 0; i--) {
+        if (bolinhas[i].textContent === char) seq++;
+        else break;
+      }
+      chipSeqAtual.textContent = `${seq}× ${char}`;
+    }
+  }
+</script>
+</body>
+</html>
